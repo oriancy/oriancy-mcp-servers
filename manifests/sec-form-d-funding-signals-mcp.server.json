@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.oriancy/sec-form-d-funding-signals-mcp",
+  "title": "SEC Form D Private Funding Signals & Execs MCP",
+  "description": "Extract live US SEC EDGAR Form D & D/A startup fundraising filings, amounts & executives.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/oriancy/sec-form-d-funding-signals-mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token for authentication. Format: 'Bearer <apify-api-token>'",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/oriancy/oriancy-mcp-servers",
+    "source": "github"
+  }
+}

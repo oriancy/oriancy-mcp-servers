@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.oriancy/eu-fr-public-tenders-mcp",
+  "title": "EU & France Public Tenders MCP (TED v3 + BOAMP)",
+  "description": "Search deduplicated EU TED v3 & French BOAMP public tenders in unified OCDS-ready JSON.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/oriancy/eu-fr-public-tenders-mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=oriancy/eu-fr-public-tenders-mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token for authentication. Format: 'Bearer <apify-api-token>'",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/oriancy/oriancy-mcp-servers",
+    "source": "github"
+  }
+}

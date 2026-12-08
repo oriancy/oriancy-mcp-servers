@@ -1,0 +1,331 @@
+{
+  "name": "Oriancy — EU KYB Compliance to 6-List Sovereign Sanctions Chain",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "description": "Chains oriancy/eu-fr-kyb-compliance-mcp into oriancy/global-eu-sanctions-screening-mcp to verify French/EU legal entities, VAT/BODACC/LEI risk, and screen both the company and declared beneficial owners across 6 sovereign sanctions lists with SHA-256 audit certificates."
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. EU/FR KYB + 6-List Sovereign Sanctions Chain\n**Setup (3 min):**\n1. Add your Apify API token (`HTTP Header Auth` / Bearer) on the two Apify Actor HTTP nodes (`eu-kyb-company-registry` + `sovereign-sanctions-screen`).\n2. Protect the intake Webhook with Header Auth before enabling in production.\n3. Configure your compliance alert channel (Slack / webhook) for `MATCH` / `REVIEW` hits.\n\n> Docs & self-hosted n8n production starter: https://github.com/oriancy/n8n-production-starter",
+        "width": 580,
+        "height": 260,
+        "color": 4
+      },
+      "id": "oriancy-kyb-sticky-setup",
+      "name": "Sticky Note — Setup & Apify Credentials",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Automated KYB → Sanctions Waterfall\n1. **Entity Lookup**: Queries official EU/FR company registries (SIREN/SIRET/VAT, legal status, UBO/directors).\n2. **6-List Sanctions Screen**: Screens company + directors across EU, OFAC, UN, UK OFSI, SECO, and French DG Trésor lists.\n3. **Decision Router**: Auto-clears clean entities and routes flagged hits with full audit payload to compliance review.",
+        "width": 580,
+        "height": 240,
+        "color": 6
+      },
+      "id": "oriancy-kyb-sticky-arch",
+      "name": "Sticky Note — Compliance Screening Flow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -180
+      ]
+    },
+    {
+      "id": "node-webhook-trigger",
+      "name": "Onboarding Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "oriancy-kyb-sanctions-onboarding",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-apify-kyb",
+      "name": "1. Run KYB & VAT Compliance (Oriancy)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "operation": "runActorAndGetDataset",
+        "actorId": "oriancy/eu-fr-kyb-compliance-mcp",
+        "customBody": "={{ JSON.stringify({ queries: [{ siren: $json.body?.siren || $json.siren || undefined, vatNumber: $json.body?.vatNumber || $json.vatNumber || undefined, lei: $json.body?.lei || $json.lei || undefined, companyName: $json.body?.companyName || $json.companyName || undefined, countryCode: $json.body?.countryCode || $json.countryCode || 'FR' }], includeBodaccRisk: true, includeViesVat: true, includeLei: true, redactPersonalData: true, maxConcurrency: 3, viesTimeoutMs: 8000 }) }}"
+      }
+    },
+    {
+      "id": "node-map-kyb-to-sanctions",
+      "name": "2. Map KYB Output + Beneficial Owners to Sanctions Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const webhookPayload = $('Onboarding Webhook').first()?.json?.body ?? $('Onboarding Webhook').first()?.json ?? {};\nconst kybDossiers = $input.all().map((item) => item.json);\nconst entities = [];\nconst seen = new Set();\n\nfunction pushEntity(candidate) {\n  const cleanName = typeof candidate.name === 'string' ? candidate.name.trim() : '';\n  if (cleanName.length < 2) return;\n  const entityType = ['ANY', 'INDIVIDUAL', 'ORGANIZATION', 'VESSEL'].includes(candidate.entityType)\n    ? candidate.entityType\n    : 'ANY';\n  const dedupKey = `${entityType}:${cleanName.toLowerCase()}:${candidate.countryCode || ''}`;\n  if (seen.has(dedupKey)) return;\n  seen.add(dedupKey);\n\n  const entry = {\n    referenceId: candidate.referenceId,\n    name: cleanName.slice(0, 200),\n    entityType,\n  };\n  if (candidate.countryCode && /^[A-Z]{2}$/i.test(String(candidate.countryCode))) {\n    entry.countryCode = String(candidate.countryCode).toUpperCase();\n  }\n  if (Number.isInteger(candidate.birthYear) && candidate.birthYear >= 1900 && candidate.birthYear <= 2026) {\n    entry.birthYear = candidate.birthYear;\n  }\n  if (typeof candidate.identifier === 'string' && candidate.identifier.trim().length > 0) {\n    entry.identifier = candidate.identifier.trim();\n  }\n  entities.push(entry);\n}\n\nfor (let i = 0; i < kybDossiers.length; i += 1) {\n  const dossier = kybDossiers[i] || {};\n  const legalName = dossier.identity?.legalName || dossier.gleifLei?.legalName || dossier.queryInput?.companyName;\n  const countryCode = dossier.identity?.countryCode || dossier.queryInput?.countryCode || 'FR';\n  const registrationId = dossier.identity?.registrationId || dossier.identity?.lei || dossier.queryInput?.siren || dossier.queryInput?.vatNumber || `ORG-${i + 1}`;\n\n  pushEntity({\n    referenceId: `ORG-${registrationId}`,\n    name: legalName,\n    entityType: 'ORGANIZATION',\n    countryCode,\n    identifier: dossier.identity?.lei || dossier.identity?.registrationId || undefined,\n  });\n\n  const owners = Array.isArray(dossier.beneficialOwners)\n    ? dossier.beneficialOwners\n    : Array.isArray(webhookPayload.beneficialOwners)\n      ? webhookPayload.beneficialOwners\n      : [];\n\n  for (let u = 0; u < owners.length; u += 1) {\n    const owner = owners[u] || {};\n    const ownerName = owner.fullName || owner.name || [owner.firstName, owner.lastName].filter(Boolean).join(' ');\n    pushEntity({\n      referenceId: owner.referenceId || `UBO-${registrationId}-${u + 1}`,\n      name: ownerName,\n      entityType: 'INDIVIDUAL',\n      countryCode: owner.countryCode || countryCode,\n      birthYear: typeof owner.birthYear === 'number' ? owner.birthYear : undefined,\n      identifier: owner.identifier || undefined,\n    });\n  }\n}\n\nreturn [{\n  json: {\n    kybDossiers,\n    sanctionsInput: {\n      entities,\n      lists: ['US_OFAC', 'EU_FSF', 'UN_SC', 'UK_FCDO', 'FR_DGTRESOR', 'CH_SECO'],\n      minMatchScore: 78,\n      maxMatchesPerEntity: 5,\n      includeAuditCertificate: true,\n      maxCacheAgeHours: 12\n    }\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-apify-sanctions",
+      "name": "3. Run Sovereign Sanctions Screening (Oriancy)",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        300
+      ],
+      "parameters": {
+        "operation": "runActorAndGetDataset",
+        "actorId": "oriancy/global-eu-sanctions-screening-mcp",
+        "customBody": "={{ JSON.stringify($json.sanctionsInput) }}"
+      }
+    },
+    {
+      "id": "node-compute-verdict",
+      "name": "4. Compute Final Compliance Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const mapped = $('2. Map KYB Output + Beneficial Owners to Sanctions Batch').first()?.json ?? {};\nconst kybDossiers = Array.isArray(mapped.kybDossiers) ? mapped.kybDossiers : [];\nconst sanctionsResults = $input.all().map((item) => item.json);\n\nconst hasKybBlock = kybDossiers.some((d) => d.complianceDecision === 'BLOCK');\nconst hasKybReview = kybDossiers.some((d) => d.complianceDecision === 'REVIEW');\nconst hasSanctionsHit = sanctionsResults.some((r) => r.riskDecision === 'HIT');\nconst hasSanctionsReview = sanctionsResults.some((r) => r.riskDecision === 'REVIEW');\nconst hasSourcePartialError = sanctionsResults.some((r) => r.sourcePartialError === true);\n\nlet finalVerdict = 'APPROVE';\nif (hasKybBlock || hasSanctionsHit) {\n  finalVerdict = 'BLOCK';\n} else if (hasKybReview || hasSanctionsReview || hasSourcePartialError) {\n  finalVerdict = 'REVIEW';\n}\n\nconst auditCertificates = sanctionsResults\n  .map((r) => r.auditCertificate)\n  .filter(Boolean)\n  .map((c) => ({\n    certificateId: c.certificateId,\n    screenedAtUtc: c.screenedAtUtc,\n    indexFingerprintSha256: c.indexFingerprintSha256,\n    resultSha256: c.resultSha256\n  }));\n\nreturn [{\n  json: {\n    finalVerdict,\n    kybDecisions: kybDossiers.map((d) => ({\n      legalName: d.identity?.legalName ?? d.queryInput?.companyName ?? null,\n      complianceDecision: d.complianceDecision,\n      kybRiskScore: d.kybRiskScore,\n      riskReasons: d.riskReasons ?? []\n    })),\n    sanctionsSummary: sanctionsResults.map((r) => ({\n      referenceId: r.referenceId,\n      name: r.query?.name ?? null,\n      riskDecision: r.riskDecision,\n      highestScore: r.highestScore,\n      matchedLists: r.matchedLists ?? []\n    })),\n    auditCertificates\n  }\n}];"
+      }
+    },
+    {
+      "id": "node-switch-verdict",
+      "name": "5. Route Onboarding Verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        1560,
+        300
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "BLOCK",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.finalVerdict }}",
+                    "rightValue": "BLOCK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "REVIEW",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.finalVerdict }}",
+                    "rightValue": "REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "APPROVE",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.finalVerdict }}",
+                    "rightValue": "APPROVE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-respond-block",
+      "name": "Respond BLOCK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-respond-review",
+      "name": "Respond REVIEW",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-respond-approve",
+      "name": "Respond APPROVE",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        460
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Onboarding Webhook": {
+      "main": [
+        [
+          {
+            "node": "1. Run KYB & VAT Compliance (Oriancy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Run KYB & VAT Compliance (Oriancy)": {
+      "main": [
+        [
+          {
+            "node": "2. Map KYB Output + Beneficial Owners to Sanctions Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Map KYB Output + Beneficial Owners to Sanctions Batch": {
+      "main": [
+        [
+          {
+            "node": "3. Run Sovereign Sanctions Screening (Oriancy)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Run Sovereign Sanctions Screening (Oriancy)": {
+      "main": [
+        [
+          {
+            "node": "4. Compute Final Compliance Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. Compute Final Compliance Verdict": {
+      "main": [
+        [
+          {
+            "node": "5. Route Onboarding Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Route Onboarding Verdict": {
+      "main": [
+        [
+          {
+            "node": "Respond BLOCK",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond APPROVE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
