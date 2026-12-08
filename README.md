@@ -2,11 +2,11 @@
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.oriancy%2Foriancy--mcp--servers-1F6FEB.svg)](https://registry.modelcontextprotocol.io)
 [![MCP Transport: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-2F6CA3.svg)](https://modelcontextprotocol.io)
-[![Apify Store](https://img.shields.io/badge/Apify%20Store-4%20Live%20Actors-4D8A6B.svg)](https://apify.com/oriancy)
+[![Apify Store](https://img.shields.io/badge/Apify%20Store-6%20Live%20Actors-4D8A6B.svg)](https://apify.com/oriancy)
 [![Architecture](https://img.shields.io/badge/Pure--HTTP-0%20Playwright%20%C2%B7%200%20API%20Key-111827.svg)](#architecture--measured-performance)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Four **Pure-HTTP remote Model Context Protocol (MCP) servers** hosted live on [`mcp.apify.com`](https://mcp.apify.com) — **128–256 MB RAM, 0 Playwright, 0 HTML scraping, 0 external API keys** — powered exclusively by official US, EU, French, UK, Swiss, and UN sovereign public data feeds.
+Six **Pure-HTTP remote Model Context Protocol (MCP) servers** hosted live on [`mcp.apify.com`](https://mcp.apify.com) — **128–256 MB RAM, 0 Playwright, 0 HTML scraping, 0 external API keys** — powered exclusively by official US, EU, French, UK, Swiss, and UN sovereign public data feeds.
 
 - **Official MCP Registry ID**: `io.github.oriancy/oriancy-mcp-servers` (indexed on Official MCP Registry, Glama & mcp.so)
 - **Measured Latency**: **`4.35 s`** live end-to-end screening on `global-eu-sanctions-screening-mcp` via pre-warmed Apify KVS cache across 6 sovereign lists
@@ -22,10 +22,12 @@ Four **Pure-HTTP remote Model Context Protocol (MCP) servers** hosted live on [`
 | **[`global-eu-sanctions-screening-mcp`](https://apify.com/oriancy/global-eu-sanctions-screening-mcp)** | US OFAC SLS, EU FSF, UN SC, UK FCDO 2026, FR DG Trésor, CH SECO (pre-warmed KVS, **`4.35 s`** measured) | `$0.00005` start · `$0.005` / entity · `$0.010` / SHA-256 cert (opt-in) | `https://mcp.apify.com/?actors=oriancy/global-eu-sanctions-screening-mcp` |
 | **[`eu-fr-kyb-compliance-mcp`](https://apify.com/oriancy/eu-fr-kyb-compliance-mcp)** | INSEE Recherche d'Entreprises, DILA BODACC (GDPR-redacted), GLEIF LEI (`CC0 1.0`), EU VIES REST | `$0.00005` start · `$0.008` / dossier · `$0.002` / VIES verified | `https://mcp.apify.com/?actors=oriancy/eu-fr-kyb-compliance-mcp` |
 | **[`eu-fr-public-tenders-mcp`](https://apify.com/oriancy/eu-fr-public-tenders-mcp)** | BOAMP (DILA OpenDataSoft v2.1), TED Europa Search API v3 (3-tier deduplication) | `$0.00005` start · `$0.004` / tender (`$0.0028` GOLD) | `https://mcp.apify.com/?actors=oriancy/eu-fr-public-tenders-mcp` |
+| **[`fr-rge-btp-lead-enricher`](https://apify.com/oriancy/fr-rge-btp-lead-enricher)** | ADEME RGE (155k+ active qualifications), Etalab INSEE Recherche d'Entreprises (GDPR opt-out filter), DILA BODACC v2.1 | `$0.00005` start · `$0.01` / lead (`$0.007` GOLD) | `https://mcp.apify.com/?actors=oriancy/fr-rge-btp-lead-enricher` |
+| **[`eu-taric-hs-duty-oracle`](https://apify.com/oriancy/eu-taric-hs-duty-oracle)** | HMG Northern Ireland Trade Tariff (`XI` EU TARIC mirror & `GB` UK Global Tariff), EC TEDB VAT SOAP, ECB Eurofxref FX, EU July 2026 €3 HS-line rule | `$0.00005` start · `$0.005` / HS-line (`$0.0035` GOLD) | `https://mcp.apify.com/?actors=oriancy/eu-taric-hs-duty-oracle` |
 
-> **All-in-one Streamable HTTP endpoint** (mounts all 4 servers in a single MCP connection):
+> **All-in-one Streamable HTTP endpoint** (mounts all 6 servers in a single MCP connection):
 > ```text
-> https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp
+> https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle
 > ```
 
 ---
@@ -52,7 +54,7 @@ Get a free API token in **Apify Console → Settings → API & Integrations** (i
 1. Open **Claude Desktop → Settings → Connectors → Add custom connector**.
 2. Paste the Streamable HTTP URL:
    ```text
-   https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp
+   https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle
    ```
 3. Authorize with your Apify account (OAuth or Bearer token).
 
@@ -65,7 +67,7 @@ Get a free API token in **Apify Console → Settings → API & Integrations** (i
       "args": [
         "-y",
         "mcp-remote",
-        "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+        "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
@@ -80,7 +82,7 @@ Get a free API token in **Apify Console → Settings → API & Integrations** (i
 {
   "mcpServers": {
     "oriancy-b2b-suite": {
-      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
@@ -96,7 +98,7 @@ Get a free API token in **Apify Console → Settings → API & Integrations** (i
   "servers": {
     "oriancy-b2b-suite": {
       "type": "http",
-      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
       "headers": {
         "Authorization": "Bearer ${input:apify_api_token}"
       }
@@ -119,7 +121,7 @@ In n8n, add an **MCP Client Tool** node connected to an **AI Agent** node with t
 
 ```json
 {
-  "endpointUrl": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+  "endpointUrl": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
   "serverTransport": "httpStreamable",
   "authentication": "bearerAuth",
   "include": "all"
@@ -137,7 +139,7 @@ In n8n, add an **MCP Client Tool** node connected to an **AI Agent** node with t
 {
   "mcpServers": {
     "oriancy-b2b-suite": {
-      "serverUrl": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+      "serverUrl": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
       "headers": {
         "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
       }
@@ -352,6 +354,91 @@ In n8n, add an **MCP Client Tool** node connected to an **AI Agent** node with t
 }
 ```
 
+### 5. France RGE BTP Lead Enricher ([`oriancy/fr-rge-btp-lead-enricher`](https://apify.com/oriancy/fr-rge-btp-lead-enricher))
+
+**Input:**
+```json
+{
+  "domaine": "solaire",
+  "departement": "34",
+  "expiringWithinDays": 90,
+  "maxResults": 25,
+  "excludeCommercialOpposition": true
+}
+```
+
+**Output (real dataset item schema):**
+```json
+{
+  "siret": "51748820100024",
+  "siren": "517488201",
+  "companyName": "LE SOLAIRE",
+  "postalCode": "34290",
+  "city": "MONTBLANC",
+  "email": "anais@le-solaire.fr",
+  "phone": "04 67 93 81 82",
+  "rgeDomainsSummary": "Panneaux solaires photovoltaïques",
+  "rgeQualificationCount": 2,
+  "nearestRgeExpiryDate": "2026-12-29",
+  "rgeExpiringSoon": true,
+  "legalStatus": "A",
+  "primaryDirector": "ANAIS DUCROQ",
+  "latestRevenueEur": 396065,
+  "financialsStatus": "AVAILABLE",
+  "bodaccCollectiveAlert": false,
+  "commercialOptOut": false,
+  "leadScore": 88
+}
+```
+
+### 6. EU TARIC HS Duty & Landed Cost Oracle ([`oriancy/eu-taric-hs-duty-oracle`](https://apify.com/oriancy/eu-taric-hs-duty-oracle))
+
+**Input:**
+```json
+{
+  "destinationCountry": "FR",
+  "applyEuJuly2026Fee": true,
+  "shippingCostEur": 12,
+  "items": [
+    { "hsCode": "6109100010", "originCountry": "CN", "customsValueEur": 54, "quantity": 3 },
+    { "hsCode": "8517130000", "originCountry": "CN", "customsValueEur": 45, "quantity": 1 }
+  ]
+}
+```
+
+**Output (real dataset item schema):**
+```json
+{
+  "lineIndex": 0,
+  "hsCodeInput": "6109100010",
+  "hsCodeResolved": "6109100010",
+  "hsSubheading6": "610910",
+  "originCountry": "CN",
+  "destinationCountry": "FR",
+  "quantity": 3,
+  "customsRegime": "EU_JULY_2026_FLAT_3EUR",
+  "intrinsicValueEur": 54,
+  "allocatedShippingEur": 6.55,
+  "cifValueEur": 60.55,
+  "eu3EurFlatDutyApplied": true,
+  "eu3EurFlatDutyEur": 3,
+  "customsDutyEur": 3,
+  "destinationVatRatePct": 20,
+  "vatSource": "TEDB_LIVE",
+  "vatBaseEur": 63.55,
+  "importVatEur": 12.71,
+  "totalLandedCostEur": 76.26,
+  "parcelSummary": {
+    "totalIntrinsicValueEur": 99,
+    "distinctHsOriginLines": 2,
+    "totalCustomsDutyEur": 6,
+    "totalImportVatEur": 23.4,
+    "totalLandedCostEur": 140.4
+  },
+  "tariffSource": "HMG_XI_EU_TARIC"
+}
+```
+
 ---
 
 ## Official MCP Registry Manifests
@@ -377,6 +464,8 @@ mcp-publisher validate
   - [Global & EU Sanctions Screening MCP](https://apify.com/oriancy/global-eu-sanctions-screening-mcp)
   - [EU & France KYB Compliance MCP](https://apify.com/oriancy/eu-fr-kyb-compliance-mcp)
   - [EU & France Public Tenders MCP](https://apify.com/oriancy/eu-fr-public-tenders-mcp)
+  - [France RGE BTP Lead Enricher MCP](https://apify.com/oriancy/fr-rge-btp-lead-enricher)
+  - [EU TARIC HS Duty & Landed Cost Oracle MCP](https://apify.com/oriancy/eu-taric-hs-duty-oracle)
 - **Studio**: [https://oriancy.com](https://oriancy.com)
 - **Self-Hosted n8n Production Starter (MIT)**: [oriancy/n8n-production-starter](https://github.com/oriancy/n8n-production-starter)
 - **Support**: [support@oriancy.com](mailto:support@oriancy.com)

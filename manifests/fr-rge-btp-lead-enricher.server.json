@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.oriancy/fr-rge-btp-lead-enricher",
+  "title": "France RGE BTP Lead Enricher MCP (ADEME, INSEE, BODACC)",
+  "description": "Enrich French RGE energy-renovation contractors via ADEME, Etalab INSEE & BODACC.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/oriancy/fr-rge-btp-lead-enricher",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=oriancy/fr-rge-btp-lead-enricher",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token for authentication. Format: 'Bearer <apify-api-token>'",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/oriancy/oriancy-mcp-servers",
+    "source": "github"
+  }
+}

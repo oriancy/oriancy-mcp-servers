@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.oriancy/eu-taric-hs-duty-oracle",
+  "title": "EU TARIC HS Duty & Landed Cost Oracle MCP (2026 €3 Fee, TEDB VAT)",
+  "description": "Calculate EU27/UK TARIC customs duty, July 2026 €3 HS-line fee, TEDB VAT & ECB FX.",
+  "version": "1.0.0",
+  "websiteUrl": "https://apify.com/oriancy/eu-taric-hs-duty-oracle",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=oriancy/eu-taric-hs-duty-oracle",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token for authentication. Format: 'Bearer <apify-api-token>'",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/oriancy/oriancy-mcp-servers",
+    "source": "github"
+  }
+}

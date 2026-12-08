@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.oriancy/oriancy-mcp-servers",
   "title": "Oriancy Sovereign B2B & Compliance MCP Suite",
-  "description": "4 Pure-HTTP MCP servers: SEC Form D funding, EU/FR tenders, KYB/VAT & 6-list sanctions.",
-  "version": "1.0.0",
+  "description": "6 Pure-HTTP MCP servers: SEC Form D, EU/FR tenders, KYB, sanctions, FR RGE BTP & EU TARIC.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/oriancy/oriancy-mcp-servers",
     "source": "github"
@@ -12,7 +12,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp",
+      "url": "https://mcp.apify.com/?actors=oriancy/sec-form-d-funding-signals-mcp,oriancy/eu-fr-public-tenders-mcp,oriancy/eu-fr-kyb-compliance-mcp,oriancy/global-eu-sanctions-screening-mcp,oriancy/fr-rge-btp-lead-enricher,oriancy/eu-taric-hs-duty-oracle",
       "headers": [
         {
           "name": "Authorization",
