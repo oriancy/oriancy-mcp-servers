@@ -1,5 +1,7 @@
 # Oriancy MCP Servers — Sovereign B2B Intelligence & Compliance Suite
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-oriancy-oriancy-mcp-servers-c422964d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-oriancy-oriancy-mcp-servers-c422964d)
+
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.oriancy%2Foriancy--mcp--servers-1F6FEB.svg)](https://registry.modelcontextprotocol.io)
 [![MCP Transport: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-2F6CA3.svg)](https://modelcontextprotocol.io)
 [![Apify Store](https://img.shields.io/badge/Apify%20Store-6%20Live%20Actors-4D8A6B.svg)](https://apify.com/oriancy)
